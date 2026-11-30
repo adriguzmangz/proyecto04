@@ -61,3 +61,10 @@ def calcular_metricas(datos, mtu=MTU_DEFECTO):
             "perdida_pct": perdida,
         }
     return metricas
+
+
+def estado_interfaz(promedio_mbps, umbral_pct, capacidad_mbps=100):
+    umbral_mbps = umbral_pct * capacidad_mbps / 100
+    if promedio_mbps > umbral_mbps:
+        return "Congestionada"
+    return "Normal"
