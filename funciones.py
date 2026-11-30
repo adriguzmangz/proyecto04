@@ -32,3 +32,5 @@ def leer_csv(ruta):
     if not datos:
         raise ValueError("El archivo no contiene registros")
     return datos
+def bytes_a_mbps(bytes_por_minuto):
+    return bytes_por_minuto * 8 / 60 / 1_000_000
