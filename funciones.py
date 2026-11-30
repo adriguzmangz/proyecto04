@@ -34,3 +34,30 @@ def leer_csv(ruta):
     return datos
 def bytes_a_mbps(bytes_por_minuto):
     return bytes_por_minuto * 8 / 60 / 1_000_000
+def calcular_metricas(datos, mtu=MTU_DEFECTO):
+    if mtu <= 0:
+        raise ValueError("El MTU debe ser mayor que cero")
+
+    metricas = {}
+    for interfaz, registros in datos.items():
+        if not registros:
+            continue
+
+        trafico_mbps = []
+        bytes_totales = 0
+        descartados = 0
+        for r in registros:
+            bytes_minuto = r["bytes_tx"] + (r["bytes_rx"] if INCLUIR_RX_EN_TRAFICO else 0)
+            trafico_mbps.append(bytes_a_mbps(bytes_minuto))
+            bytes_totales += r["bytes_tx"] + r["bytes_rx"]
+            descartados += r["paquetes_descartados"]
+
+        paquetes_totales = bytes_totales / mtu
+        perdida = descartados / paquetes_totales * 100 if paquetes_totales else 0.0
+
+        metricas[interfaz] = {
+            "promedio_mbps": sum(trafico_mbps) / len(trafico_mbps),
+            "pico_mbps": max(trafico_mbps),
+            "perdida_pct": perdida,
+        }
+    return metricas
