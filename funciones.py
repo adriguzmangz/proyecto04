@@ -72,3 +72,19 @@ def estado_general(estados):
     if "Congestionada" in estados:
         return "Congestionada"
     return "Normal"
+def resumen_alertas(metricas, umbral_perdida, umbral_congestion, capacidad_mbps=100):
+    congestionadas = 0
+    con_perdidas = []
+    for interfaz, m in metricas.items():
+        estado = estado_interfaz(m["promedio_mbps"], umbral_congestion, capacidad_mbps)
+        if estado == "Congestionada":
+            congestionadas += 1
+        if m["perdida_pct"] > umbral_perdida:
+            con_perdidas.append(interfaz)
+
+    if con_perdidas:
+        mensaje = f"Se detectaron pérdidas en {len(con_perdidas)} interfaz(s)"
+    else:
+        mensaje = "Sin pérdidas detectadas"
+
+    return {"congestionadas": congestionadas, "con_perdidas": con_perdidas, "mensaje": mensaje}
