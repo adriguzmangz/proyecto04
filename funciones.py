@@ -68,3 +68,7 @@ def estado_interfaz(promedio_mbps, umbral_pct, capacidad_mbps=100):
     if promedio_mbps > umbral_mbps:
         return "Congestionada"
     return "Normal"
+def estado_general(estados):
+    if "Congestionada" in estados:
+        return "Congestionada"
+    return "Normal"
