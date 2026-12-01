@@ -297,6 +297,9 @@ def _pruebas_unitarias():
     # Intervalo
     assert len(recortar_intervalo(filas, 1)) == 1
     assert len(recortar_intervalo(filas, None)) == 2
+    # pico_trafico y trafico_promedio (se habían quitado; se vuelven a agregar)
+    assert pico_trafico([1.0, 2.0], [2.0, 1.0]) == 2.0
+    assert trafico_promedio(1.5, 1.5) == 1.5
     print("Pruebas unitarias: OK")
 
 
