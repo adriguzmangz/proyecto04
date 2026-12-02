@@ -12,15 +12,17 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QMainWindow,
     QMessageBox,
+    QSizePolicy,
     QTableWidgetItem,
     QVBoxLayout,
+    QWidget,
 )
 
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 
 import analisis as an
-from ui_interfaz import Ui_MainWindow
+from ui_interfaz import Ui_RedSana
 
 COLUMNAS_TABLA = [
     "Interfaz",
@@ -38,14 +40,18 @@ def montar_grafico(widget):
     if widget.layout() is None:
         widget.setLayout(QVBoxLayout())
     lienzo = FigureCanvasQTAgg(Figure(tight_layout=True))
+    # El lienzo no impone su tamaño por defecto: el reparto lo decide la grilla,
+    # así los dos gráficos quedan del mismo tamaño.
+    lienzo.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
     widget.layout().addWidget(lienzo)
     return lienzo
 
 
-class MainWindow(QMainWindow, Ui_MainWindow):
+class MainWindow(QMainWindow, Ui_RedSana):
     def __init__(self):
         super().__init__()
         self.setupUi(self)
+        self.setWindowTitle("RedSana")
 
         self.datos = None
         self.metricas = {}
@@ -66,27 +72,40 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.statusBar().showMessage("Abra un archivo CSV para comenzar (Archivo > Abrir CSV)")
 
     def acomodar_layouts(self):
+        """Distribución de la ventana (se arma por código, no en Qt Designer).
+
+        Izquierda: parámetros, selector, informe y análisis (alertas, RF6).
+        Derecha: gráfico de tráfico, gráfico de pérdidas (mismo tamaño) y tabla.
+        """
         grilla = QGridLayout(self.centralwidget)
 
         izquierda = QVBoxLayout()
         izquierda.addWidget(self.groupBox_parametros)
         izquierda.addWidget(self.groupBox_interfaces)
         izquierda.addWidget(self.groupBox_informe)
+        izquierda.addWidget(self.groupBox)          # ANÁLISIS (alertas)
         izquierda.addStretch()
-        grilla.addLayout(izquierda, 0, 0)
+
+        panel = QWidget()                           # columna izquierda de ancho fijo
+        panel.setLayout(izquierda)
+        panel.setFixedWidth(360)
+        grilla.addWidget(panel, 0, 0, 3, 1)         # ocupa las tres filas de la derecha
 
         grilla.addWidget(self.groupBox_trafico, 0, 1)
         grilla.addWidget(self.groupBox_perdidas, 1, 1)
         grilla.addWidget(self.groupBox_interfaces_2, 2, 1)
-        grilla.addWidget(self.groupBox, 3, 0, 1, 2)
 
         grilla.setColumnStretch(1, 1)
-        grilla.setRowStretch(0, 2)
-        grilla.setRowStretch(1, 1)
-        grilla.setRowStretch(2, 1)
+        grilla.setRowStretch(0, 2)                  # tráfico
+        grilla.setRowStretch(1, 1)                  # pérdidas (igual que tráfico)
+        grilla.setRowStretch(2, 1)                  # tabla de estados
 
-        self.widget_trafico.setMinimumHeight(180)
+        self.widget_trafico.setMinimumHeight(150)
         self.widget_perdidas.setMinimumHeight(150)
+
+        # Los mensajes del cuadro ANÁLISIS son largos para una columna angosta
+        self.label_analisis.setWordWrap(True)
+        self.label_perdidas_interfaces.setWordWrap(True)
 
     def abrir_csv(self):
         ruta, _ = QFileDialog.getOpenFileName(self, "Abrir CSV", "", "Archivos CSV (*.csv)")
@@ -158,6 +177,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.table_interfaces.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
+        self.table_interfaces.verticalHeader().setDefaultSectionSize(24)   # filas más bajas
 
     def llenar_tabla(self):
         self.table_interfaces.setRowCount(len(self.metricas))
@@ -176,6 +196,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 if columna == 4:
                     color = COLOR_CONGESTION if estado == "Congestionada" else COLOR_NORMAL
                     item.setBackground(color)
+                    item.setForeground(QColor("black"))   # legible con tema oscuro
                 self.table_interfaces.setItem(fila, columna, item)
 
     def mostrar_informe(self, nombre):
@@ -267,7 +288,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 def main():
     app = QApplication(sys.argv)
     ventana = MainWindow()
-    ventana.show()
+    ventana.showMaximized()
     sys.exit(app.exec())
 
 
