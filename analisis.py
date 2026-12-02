@@ -251,10 +251,14 @@ def informe_general(metricas, estados):
 # ---------------------------------------------------------------------------
 # RF6 - Alertas
 # ---------------------------------------------------------------------------
+def hay_perdidas(metrica, umbral_perdida):
+    pico_minuto = max(metrica["serie_perdidas"], default=0.0)
+    return metrica["perdida"] > umbral_perdida or pico_minuto > umbral_perdida
+
+
 def resumen_alertas(metricas, estados, umbral_perdida):
-    """Cuenta interfaces congestionadas y con pérdidas sobre el umbral (%)."""
     congestionadas = [n for n, e in estados.items() if e == "Congestionada"]
-    con_perdidas = [n for n, m in metricas.items() if m["perdida"] > umbral_perdida]
+    con_perdidas = [n for n, m in metricas.items() if hay_perdidas(m, umbral_perdida)]
 
     return {
         "congestionadas": len(congestionadas),

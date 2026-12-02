@@ -263,7 +263,7 @@ class MainWindow(QMainWindow, Ui_RedSana):
         for nombre, m in self.metricas.items():
             if filtro == "Congestionadas" and self.estados[nombre] != "Congestionada":
                 continue
-            if filtro == "Con pérdidas" and not m["perdida"] > umbral_perdidas:
+            if filtro == "Con pérdidas" and not an.hay_perdidas(m, umbral_perdidas):
                 continue
             visibles.append(nombre)
         return visibles
