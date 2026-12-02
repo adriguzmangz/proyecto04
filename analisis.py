@@ -22,10 +22,12 @@ import os
 # ---------------------------------------------------------------------------
 COLUMNAS = ("timestamp", "interfaz", "bytes_tx", "bytes_rx", "paquetes_descartados")
 
-# Pérdida: tamaño asumido de cada paquete descartado (criterio dejado a
-# consideración del equipo por la cátedra). Con 1500 (MTU) los valores suben.
+# Pérdida: tamaño de paquete (MTU, bytes) usado para estimar los paquetes totales.
 MTU = 1500
-# Capacidad de la interfaz (FastEthernet). PENDIENTE confirmar con la cátedra.
+
+# Capacidad del enlace (Mbps). Confirmada: 100 Mbps para el gráfico de tráfico.
+# Ya NO interviene en la regla de congestión (el umbral se ingresa en Mbps);
+# se usa solo como referencia de escala del eje Y.
 CAPACIDAD_MBPS = 100
 
 # Congestión: ¿se compara el promedio o el pico contra el umbral?
@@ -199,21 +201,23 @@ def calcular_metricas(datos, intervalo=None):
 # ---------------------------------------------------------------------------
 # RF3 - Estado de cada interfaz
 # ---------------------------------------------------------------------------
-def estado_interfaz(trafico_mbps, umbral_pct, capacidad_mbps=CAPACIDAD_MBPS):
-    """'Congestionada' si el tráfico supera umbral_pct % de la capacidad.
+def estado_interfaz(trafico_mbps, umbral_mbps):
+    """'Congestionada' si el tráfico (Mbps) supera el umbral (Mbps).
 
     Un valor justo igual al umbral cuenta como 'Normal' (comparación estricta).
     """
-    umbral_mbps = umbral_pct * capacidad_mbps / 100
     if trafico_mbps > umbral_mbps:
         return "Congestionada"
     return "Normal"
 
 
-def calcular_estados(metricas, umbral_congestion):
-    """{interfaz: 'Congestionada' | 'Normal'} para todas las interfaces."""
+def calcular_estados(metricas, umbral_congestion_mbps):
+    """{interfaz: 'Congestionada' | 'Normal'} para todas las interfaces.
+
+    umbral_congestion_mbps: umbral en Mbps, tal como lo ingresa el usuario.
+    """
     clave = "pico" if USAR_PICO_PARA_CONGESTION else "trafico_prom"
-    return {nombre: estado_interfaz(m[clave], umbral_congestion)
+    return {nombre: estado_interfaz(m[clave], umbral_congestion_mbps)
             for nombre, m in metricas.items()}
 
 
@@ -281,9 +285,10 @@ def _pruebas_unitarias():
     # período: 100 descartados sobre 45 MB totales (30 000 paquetes)
     assert abs(perdida_periodo(filas) - 100 / 30_000 * 100) < 1e-9
 
-    # Límites de congestión (umbral 80 % de 100 Mbps = 80 Mbps)
+    # Límites de congestión (umbral = 80 Mbps)
     assert estado_interfaz(80.0, 80) == "Normal"          # justo en el umbral
     assert estado_interfaz(80.01, 80) == "Congestionada"
+    assert estado_interfaz(50.0, 40) == "Congestionada"   # el umbral es en Mbps, no en %
 
     # estado_general con dict (no debe mirar las claves)
     assert estado_general({"eth0": "Normal", "eth1": "Congestionada"}) == "Congestionada"
@@ -312,7 +317,7 @@ if __name__ == "__main__":
     if os.path.isfile(ruta):
         datos = leer_csv(ruta)
         metricas = calcular_metricas(datos, intervalo=60)
-        estados = calcular_estados(metricas, umbral_congestion=80)
+        estados = calcular_estados(metricas, umbral_congestion_mbps=80)
         informe = informe_general(metricas, estados)
         alertas = resumen_alertas(metricas, estados, umbral_perdida=5)
 
