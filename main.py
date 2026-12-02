@@ -1,3 +1,4 @@
+import math
 import os
 import sys
 
@@ -108,10 +109,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.statusBar().showMessage("Archivo cerrado")
 
     def analizar(self):
+        """Ejecuta el análisis completo y actualiza la pantalla."""
         if self.datos is None:
             QMessageBox.warning(self, "Sin datos", "Primero abra un archivo CSV.")
             return
 
+        # RF2: parámetros que elige el usuario en la pantalla
         intervalo = self.spin_Intervalo.value()
         umbral_congestion = self.spin_umbral_congestion.value()
         umbral_perdidas = self.spin_umbral_perdidas.value()
@@ -120,15 +123,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             QMessageBox.warning(self, "Intervalo inválido", "El intervalo debe ser mayor que cero.")
             return
 
+        # Cálculos para todas las interfaces (tabla y alertas)
         self.metricas = an.calcular_metricas(self.datos, intervalo)
         self.estados = an.calcular_estados(self.metricas, umbral_congestion)
-        informe = an.informe_general(self.metricas, self.estados)
         alertas = an.resumen_alertas(self.metricas, self.estados, umbral_perdidas)
 
-        self.mostrar_informe(informe, alertas)
-        self.llenar_tabla()
-        self.llenar_selector()
-        self.actualizar_graficos()
+        self.mostrar_alertas(alertas)   # RF6: barra inferior, global
+        self.llenar_tabla()             # RF3: una fila por interfaz
+        self.llenar_selector()          # lista de interfaces del combo
+        self.actualizar_graficos()      # RF4 y RF5: la interfaz seleccionada
 
     def llenar_selector(self):
         self.combo_interfaces.blockSignals(True)
@@ -163,15 +166,25 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                     item.setBackground(color)
                 self.table_interfaces.setItem(fila, columna, item)
 
-    def mostrar_informe(self, informe, alertas):
-        self.label_trafico.setText(f"Tráfico promedio: {informe['trafico_promedio']:.1f} Mbps")
-        self.label_pico.setText(f"Pico máximo: {informe['pico_maximo']:.1f} Mbps")
-        self.label_perdidas.setText(f"Pérdidas promedio: {informe['perdida_promedio']:.1f} %")
+    def mostrar_informe(self, nombre):
+        """RF4: resumen de la interfaz seleccionada en el combo."""
+        m = self.metricas[nombre]
+        estado = self.estados[nombre]
+        self.label_trafico.setText(f"Tráfico promedio ({nombre}): {m['trafico_prom']:.1f} Mbps")
+        self.label_pico.setText(f"Pico máximo ({nombre}): {m['pico']:.1f} Mbps")
+        self.label_perdidas.setText(f"Pérdidas promedio ({nombre}): {m['perdida']:.1f} %")
 
-        self.label_estado.setText(f"Estado: {informe['estado']}")
-        color = "green" if informe["estado"] == "Normal" else "red"
+        self.label_estado.setText(f"Estado: {estado}")
+        color = "green" if estado == "Normal" else "red"
         self.label_estado.setStyleSheet(f"color: {color}; font-weight: bold;")
 
+    def mostrar_alertas(self, alertas):
+        """RF6: mensajes de la barra inferior. Son globales (todas las interfaces)."""
+        self.label_analisis.setText(f"Análisis completo: {alertas['mensaje_congestion']}.")
+        self.label_perdidas_interfaces.setText(f"RF3 · RF6: {alertas['mensaje_perdidas']}")
+
+    def mostrar_alertas(self, alertas):
+        """RF6: mensajes de la barra inferior. Son globales (todas las interfaces)."""
         self.label_analisis.setText(f"Análisis completo: {alertas['mensaje_congestion']}.")
         self.label_perdidas_interfaces.setText(f"RF3 · RF6: {alertas['mensaje_perdidas']}")
 
@@ -192,17 +205,21 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.dibujar_vacio()
 
     def actualizar_graficos(self):
+        """RF4 y RF5: informe y gráficos de la interfaz seleccionada."""
         nombre = self.combo_interfaces.currentText()
         if not nombre or nombre not in self.metricas:
             self.dibujar_vacio()
             return
 
+        self.mostrar_informe(nombre)    # RF4 de la interfaz elegida
+
         m = self.metricas[nombre]
-        minutos = range(len(m["serie_tx"]))
+        minutos = range(len(m["serie_tx"]))     # eje X: minuto 0, 1, 2...
         umbral_cong = self.spin_umbral_congestion.value()
         umbral_perd = self.spin_umbral_perdidas.value()
         umbral_mbps = umbral_cong * an.CAPACIDAD_MBPS / 100
 
+        # Gráfico de tráfico: Tx, Rx y línea de umbral de congestión
         figura = self.lienzo_trafico.figure
         figura.clear()
         ax = figura.add_subplot(111)
@@ -211,9 +228,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         ax.axhline(umbral_mbps, color="red", linestyle="--", label=f"Umbral ({umbral_cong}%)")
         ax.set_xlabel("Tiempo (min)")
         ax.set_ylabel("Tráfico (Mbps)")
+        # Escala fija como en el PDF: 0 a 100 Mbps, de 20 en 20.
+        # Si algún valor supera 100 (ej. 108 de eth6), el eje sube al múltiplo de 20 siguiente.
+        maximo = max(max(m["serie_tx"], default=0), max(m["serie_rx"], default=0))
+        tope = max(an.CAPACIDAD_MBPS, math.ceil(maximo / 20) * 20)
+        ax.set_ylim(0, tope)
+        ax.set_yticks(range(0, tope + 1, 20))
         ax.legend(loc="upper center", ncol=3, fontsize=8)
         self.lienzo_trafico.draw_idle()
 
+        # Gráfico de pérdidas: serie por minuto y línea de umbral
         figura = self.lienzo_perdidas.figure
         figura.clear()
         ax = figura.add_subplot(111)
