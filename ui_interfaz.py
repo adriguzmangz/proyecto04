@@ -74,6 +74,11 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_3.addWidget(self.label)
 
+        self.label_2 = QLabel(self.groupBox_parametros)
+        self.label_2.setObjectName(u"label_2")
+
+        self.verticalLayout_3.addWidget(self.label_2)
+
         self.spin_Intervalo = QSpinBox(self.groupBox_parametros)
         self.spin_Intervalo.setObjectName(u"spin_Intervalo")
         self.spin_Intervalo.setMinimum(1)
@@ -81,10 +86,10 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_3.addWidget(self.spin_Intervalo)
 
-        self.label_2 = QLabel(self.groupBox_parametros)
-        self.label_2.setObjectName(u"label_2")
+        self.label_3 = QLabel(self.groupBox_parametros)
+        self.label_3.setObjectName(u"label_3")
 
-        self.verticalLayout_3.addWidget(self.label_2)
+        self.verticalLayout_3.addWidget(self.label_3)
 
         self.spin_umbral_congestion = QSpinBox(self.groupBox_parametros)
         self.spin_umbral_congestion.setObjectName(u"spin_umbral_congestion")
@@ -93,10 +98,10 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_3.addWidget(self.spin_umbral_congestion)
 
-        self.label_3 = QLabel(self.groupBox_parametros)
-        self.label_3.setObjectName(u"label_3")
+        self.label_4 = QLabel(self.groupBox_parametros)
+        self.label_4.setObjectName(u"label_4")
 
-        self.verticalLayout_3.addWidget(self.label_3)
+        self.verticalLayout_3.addWidget(self.label_4)
 
         self.spin_umbral_perdidas = QSpinBox(self.groupBox_parametros)
         self.spin_umbral_perdidas.setObjectName(u"spin_umbral_perdidas")
@@ -104,11 +109,6 @@ class Ui_MainWindow(object):
         self.spin_umbral_perdidas.setMaximum(100)
 
         self.verticalLayout_3.addWidget(self.spin_umbral_perdidas)
-
-        self.label_4 = QLabel(self.groupBox_parametros)
-        self.label_4.setObjectName(u"label_4")
-
-        self.verticalLayout_3.addWidget(self.label_4)
 
         self.pushButton_analizar = QPushButton(self.groupBox_parametros)
         self.pushButton_analizar.setObjectName(u"pushButton_analizar")
@@ -237,7 +237,7 @@ class Ui_MainWindow(object):
         self.groupBox_parametros.setTitle(QCoreApplication.translate("MainWindow", u"PARAMETROS", None))
         self.label.setText(QCoreApplication.translate("MainWindow", u"RF2", None))
         self.label_2.setText(QCoreApplication.translate("MainWindow", u"Intervalo de an\u00e1lisis (min):", None))
-        self.label_3.setText(QCoreApplication.translate("MainWindow", u"Umbral de congesti\u00f3n (%):", None))
+        self.label_3.setText(QCoreApplication.translate("MainWindow", u"Umbral de congesti\u00f3n (Mbps):", None))
         self.label_4.setText(QCoreApplication.translate("MainWindow", u"Umbral de p\u00e9rdidas (%):", None))
         self.pushButton_analizar.setText(QCoreApplication.translate("MainWindow", u"Analizar", None))
         self.groupBox_interfaces.setTitle(QCoreApplication.translate("MainWindow", u"ENLACES / INTERFACES", None))
