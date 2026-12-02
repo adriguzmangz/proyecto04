@@ -100,6 +100,26 @@ class TestEstadosEInforme(unittest.TestCase):
         )
 
 
+class TestAlertaPorMinuto(unittest.TestCase):
+    def test_pico_de_un_minuto_genera_aviso(self):
+        datos = {
+            "eth0": an.calcular_metricas_interfaz(
+                [fila(7_500_000, 7_500_000, 0), fila(7_500_000, 7_500_000, 1000)]
+            )
+        }
+        alertas = an.resumen_alertas(datos, an.calcular_estados(datos, 2.0), 6)
+        self.assertEqual(alertas["con_perdidas"], ["eth0"])
+
+    def test_sin_pico_ni_promedio_no_hay_aviso(self):
+        datos = {
+            "eth0": an.calcular_metricas_interfaz(
+                [fila(7_500_000, 7_500_000, 0), fila(7_500_000, 7_500_000, 0)]
+            )
+        }
+        alertas = an.resumen_alertas(datos, an.calcular_estados(datos, 2.0), 6)
+        self.assertEqual(alertas["con_perdidas"], [])
+
+
 class TestLeerCsv(unittest.TestCase):
     def escribir(self, contenido, sufijo=".csv"):
         archivo = tempfile.NamedTemporaryFile(
