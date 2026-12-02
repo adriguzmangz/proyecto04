@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'Interfaz_Proyecto.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.12.1
+## Created by: Qt User Interface Compiler version 6.12.0
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -22,28 +22,23 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QGroupBox, QHBoxLayout,
     QStatusBar, QTableWidget, QTableWidgetItem, QVBoxLayout,
     QWidget)
 
-class Ui_MainWindow(object):
-    def setupUi(self, MainWindow):
-        if not MainWindow.objectName():
-            MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(1280, 720)
-        MainWindow.setAutoFillBackground(False)
-        self.actionAbrir_CSV = QAction(MainWindow)
+class Ui_RedSana(object):
+    def setupUi(self, RedSana):
+        if not RedSana.objectName():
+            RedSana.setObjectName(u"RedSana")
+        RedSana.resize(1280, 713)
+        RedSana.setAutoFillBackground(False)
+        self.actionAbrir_CSV = QAction(RedSana)
         self.actionAbrir_CSV.setObjectName(u"actionAbrir_CSV")
-        self.actionCerrar_CSV = QAction(MainWindow)
+        self.actionCerrar_CSV = QAction(RedSana)
         self.actionCerrar_CSV.setObjectName(u"actionCerrar_CSV")
-        self.centralwidget = QWidget(MainWindow)
+        self.centralwidget = QWidget(RedSana)
         self.centralwidget.setObjectName(u"centralwidget")
         self.groupBox_trafico = QGroupBox(self.centralwidget)
         self.groupBox_trafico.setObjectName(u"groupBox_trafico")
-        self.groupBox_trafico.setGeometry(QRect(380, 0, 881, 191))
+        self.groupBox_trafico.setGeometry(QRect(380, 0, 881, 321))
         self.verticalLayout_4 = QVBoxLayout(self.groupBox_trafico)
         self.verticalLayout_4.setObjectName(u"verticalLayout_4")
-        self.label_6 = QLabel(self.groupBox_trafico)
-        self.label_6.setObjectName(u"label_6")
-
-        self.verticalLayout_4.addWidget(self.label_6)
-
         self.widget_trafico = QWidget(self.groupBox_trafico)
         self.widget_trafico.setObjectName(u"widget_trafico")
 
@@ -51,29 +46,22 @@ class Ui_MainWindow(object):
 
         self.groupBox_perdidas = QGroupBox(self.centralwidget)
         self.groupBox_perdidas.setObjectName(u"groupBox_perdidas")
-        self.groupBox_perdidas.setGeometry(QRect(380, 200, 881, 201))
+        self.groupBox_perdidas.setGeometry(QRect(380, 330, 881, 181))
         self.verticalLayout_5 = QVBoxLayout(self.groupBox_perdidas)
         self.verticalLayout_5.setObjectName(u"verticalLayout_5")
-        self.label_7 = QLabel(self.groupBox_perdidas)
-        self.label_7.setObjectName(u"label_7")
-
-        self.verticalLayout_5.addWidget(self.label_7)
-
         self.widget_perdidas = QWidget(self.groupBox_perdidas)
         self.widget_perdidas.setObjectName(u"widget_perdidas")
+        self.label_7 = QLabel(self.widget_perdidas)
+        self.label_7.setObjectName(u"label_7")
+        self.label_7.setGeometry(QRect(380, -40, 61, 31))
 
         self.verticalLayout_5.addWidget(self.widget_perdidas)
 
         self.groupBox_parametros = QGroupBox(self.centralwidget)
         self.groupBox_parametros.setObjectName(u"groupBox_parametros")
-        self.groupBox_parametros.setGeometry(QRect(10, 0, 361, 241))
+        self.groupBox_parametros.setGeometry(QRect(10, 0, 351, 241))
         self.verticalLayout_3 = QVBoxLayout(self.groupBox_parametros)
         self.verticalLayout_3.setObjectName(u"verticalLayout_3")
-        self.label = QLabel(self.groupBox_parametros)
-        self.label.setObjectName(u"label")
-
-        self.verticalLayout_3.addWidget(self.label)
-
         self.label_2 = QLabel(self.groupBox_parametros)
         self.label_2.setObjectName(u"label_2")
 
@@ -117,14 +105,9 @@ class Ui_MainWindow(object):
 
         self.groupBox_interfaces = QGroupBox(self.centralwidget)
         self.groupBox_interfaces.setObjectName(u"groupBox_interfaces")
-        self.groupBox_interfaces.setGeometry(QRect(10, 250, 351, 121))
+        self.groupBox_interfaces.setGeometry(QRect(10, 250, 351, 71))
         self.verticalLayout_6 = QVBoxLayout(self.groupBox_interfaces)
         self.verticalLayout_6.setObjectName(u"verticalLayout_6")
-        self.label_5 = QLabel(self.groupBox_interfaces)
-        self.label_5.setObjectName(u"label_5")
-
-        self.verticalLayout_6.addWidget(self.label_5)
-
         self.combo_interfaces = QComboBox(self.groupBox_interfaces)
         self.combo_interfaces.setObjectName(u"combo_interfaces")
 
@@ -132,14 +115,9 @@ class Ui_MainWindow(object):
 
         self.groupBox_informe = QGroupBox(self.centralwidget)
         self.groupBox_informe.setObjectName(u"groupBox_informe")
-        self.groupBox_informe.setGeometry(QRect(10, 390, 351, 191))
+        self.groupBox_informe.setGeometry(QRect(10, 330, 351, 181))
         self.verticalLayout_2 = QVBoxLayout(self.groupBox_informe)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
-        self.label_9 = QLabel(self.groupBox_informe)
-        self.label_9.setObjectName(u"label_9")
-
-        self.verticalLayout_2.addWidget(self.label_9)
-
         self.label_trafico = QLabel(self.groupBox_informe)
         self.label_trafico.setObjectName(u"label_trafico")
 
@@ -162,7 +140,7 @@ class Ui_MainWindow(object):
 
         self.groupBox_interfaces_2 = QGroupBox(self.centralwidget)
         self.groupBox_interfaces_2.setObjectName(u"groupBox_interfaces_2")
-        self.groupBox_interfaces_2.setGeometry(QRect(380, 410, 881, 181))
+        self.groupBox_interfaces_2.setGeometry(QRect(380, 520, 881, 151))
         self.horizontalLayout = QHBoxLayout(self.groupBox_interfaces_2)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.table_interfaces = QTableWidget(self.groupBox_interfaces_2)
@@ -180,23 +158,13 @@ class Ui_MainWindow(object):
         self.table_interfaces.setHorizontalHeaderItem(4, __qtablewidgetitem4)
         self.table_interfaces.setObjectName(u"table_interfaces")
 
-        self.horizontalLayout.addWidget(self.table_interfaces)
-
-        self.label_8 = QLabel(self.groupBox_interfaces_2)
-        self.label_8.setObjectName(u"label_8")
-
-        self.horizontalLayout.addWidget(self.label_8)
+        self.horizontalLayout.addWidget(self.table_interfaces, 0, Qt.AlignmentFlag.AlignVCenter)
 
         self.groupBox = QGroupBox(self.centralwidget)
         self.groupBox.setObjectName(u"groupBox")
-        self.groupBox.setGeometry(QRect(20, 600, 1241, 101))
+        self.groupBox.setGeometry(QRect(10, 520, 351, 151))
         self.verticalLayout = QVBoxLayout(self.groupBox)
         self.verticalLayout.setObjectName(u"verticalLayout")
-        self.label_10 = QLabel(self.groupBox)
-        self.label_10.setObjectName(u"label_10")
-
-        self.verticalLayout.addWidget(self.label_10)
-
         self.label_perdidas_interfaces = QLabel(self.groupBox)
         self.label_perdidas_interfaces.setObjectName(u"label_perdidas_interfaces")
 
@@ -207,63 +175,65 @@ class Ui_MainWindow(object):
 
         self.verticalLayout.addWidget(self.label_analisis)
 
-        MainWindow.setCentralWidget(self.centralwidget)
-        self.menubar = QMenuBar(MainWindow)
+        RedSana.setCentralWidget(self.centralwidget)
+        self.groupBox_perdidas.raise_()
+        self.groupBox_parametros.raise_()
+        self.groupBox_interfaces.raise_()
+        self.groupBox_informe.raise_()
+        self.groupBox_interfaces_2.raise_()
+        self.groupBox.raise_()
+        self.groupBox_trafico.raise_()
+        self.menubar = QMenuBar(RedSana)
         self.menubar.setObjectName(u"menubar")
+        self.menubar.setGeometry(QRect(0, 0, 1280, 20))
         self.menuArchivo_RF1 = QMenu(self.menubar)
         self.menuArchivo_RF1.setObjectName(u"menuArchivo_RF1")
-        MainWindow.setMenuBar(self.menubar)
-        self.statusbar = QStatusBar(MainWindow)
+        RedSana.setMenuBar(self.menubar)
+        self.statusbar = QStatusBar(RedSana)
         self.statusbar.setObjectName(u"statusbar")
-        MainWindow.setStatusBar(self.statusbar)
+        RedSana.setStatusBar(self.statusbar)
 
         self.menubar.addAction(self.menuArchivo_RF1.menuAction())
         self.menuArchivo_RF1.addAction(self.actionAbrir_CSV)
         self.menuArchivo_RF1.addAction(self.actionCerrar_CSV)
 
-        self.retranslateUi(MainWindow)
+        self.retranslateUi(RedSana)
 
-        QMetaObject.connectSlotsByName(MainWindow)
+        QMetaObject.connectSlotsByName(RedSana)
     # setupUi
 
-    def retranslateUi(self, MainWindow):
-        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
-        self.actionAbrir_CSV.setText(QCoreApplication.translate("MainWindow", u"Abrir CSV", None))
-        self.actionCerrar_CSV.setText(QCoreApplication.translate("MainWindow", u"Cerrar CSV", None))
-        self.groupBox_trafico.setTitle(QCoreApplication.translate("MainWindow", u"TR\u00c1FICO DE LA INTERFAZ SELECCIONADA", None))
-        self.label_6.setText(QCoreApplication.translate("MainWindow", u"RF5", None))
-        self.groupBox_perdidas.setTitle(QCoreApplication.translate("MainWindow", u"P\u00c9RDIDAS DE PAQUETES", None))
-        self.label_7.setText(QCoreApplication.translate("MainWindow", u"RF5", None))
-        self.groupBox_parametros.setTitle(QCoreApplication.translate("MainWindow", u"PARAMETROS", None))
-        self.label.setText(QCoreApplication.translate("MainWindow", u"RF2", None))
-        self.label_2.setText(QCoreApplication.translate("MainWindow", u"Intervalo de an\u00e1lisis (min):", None))
-        self.label_3.setText(QCoreApplication.translate("MainWindow", u"Umbral de congesti\u00f3n (Mbps):", None))
-        self.label_4.setText(QCoreApplication.translate("MainWindow", u"Umbral de p\u00e9rdidas (%):", None))
-        self.pushButton_analizar.setText(QCoreApplication.translate("MainWindow", u"Analizar", None))
-        self.groupBox_interfaces.setTitle(QCoreApplication.translate("MainWindow", u"ENLACES / INTERFACES", None))
-        self.label_5.setText(QCoreApplication.translate("MainWindow", u"RF5", None))
-        self.groupBox_informe.setTitle(QCoreApplication.translate("MainWindow", u"INFORME", None))
-        self.label_9.setText(QCoreApplication.translate("MainWindow", u"RF4", None))
+    def retranslateUi(self, RedSana):
+        RedSana.setWindowTitle(QCoreApplication.translate("RedSana", u"MainWindow", None))
+        self.actionAbrir_CSV.setText(QCoreApplication.translate("RedSana", u"Abrir CSV", None))
+        self.actionCerrar_CSV.setText(QCoreApplication.translate("RedSana", u"Cerrar CSV", None))
+        self.groupBox_trafico.setTitle(QCoreApplication.translate("RedSana", u"TR\u00c1FICO DE LA INTERFAZ SELECCIONADA", None))
+        self.groupBox_perdidas.setTitle(QCoreApplication.translate("RedSana", u"P\u00c9RDIDAS DE PAQUETES", None))
+        self.label_7.setText(QCoreApplication.translate("RedSana", u"RF5", None))
+        self.groupBox_parametros.setTitle(QCoreApplication.translate("RedSana", u"PARAMETROS", None))
+        self.label_2.setText(QCoreApplication.translate("RedSana", u"Intervalo de an\u00e1lisis (min):", None))
+        self.label_3.setText(QCoreApplication.translate("RedSana", u"Umbral de congesti\u00f3n (Mbps):", None))
+        self.label_4.setText(QCoreApplication.translate("RedSana", u"Umbral de p\u00e9rdidas (%):", None))
+        self.pushButton_analizar.setText(QCoreApplication.translate("RedSana", u"Analizar", None))
+        self.groupBox_interfaces.setTitle(QCoreApplication.translate("RedSana", u"ENLACES / INTERFACES", None))
+        self.groupBox_informe.setTitle(QCoreApplication.translate("RedSana", u"INFORME", None))
         self.label_trafico.setText("")
         self.label_pico.setText("")
         self.label_perdidas.setText("")
         self.label_estado.setText("")
-        self.groupBox_interfaces_2.setTitle(QCoreApplication.translate("MainWindow", u"ESTADO DE LAS INTERFACES", None))
+        self.groupBox_interfaces_2.setTitle(QCoreApplication.translate("RedSana", u"ESTADO DE LAS INTERFACES", None))
         ___qtablewidgetitem = self.table_interfaces.horizontalHeaderItem(0)
-        ___qtablewidgetitem.setText(QCoreApplication.translate("MainWindow", u"Interfaz", None))
+        ___qtablewidgetitem.setText(QCoreApplication.translate("RedSana", u"Interfaz", None))
         ___qtablewidgetitem1 = self.table_interfaces.horizontalHeaderItem(1)
-        ___qtablewidgetitem1.setText(QCoreApplication.translate("MainWindow", u"Tr\u00e1fico Prom. (Mbps)", None))
+        ___qtablewidgetitem1.setText(QCoreApplication.translate("RedSana", u"Tr\u00e1fico Prom. (Mbps)", None))
         ___qtablewidgetitem2 = self.table_interfaces.horizontalHeaderItem(2)
-        ___qtablewidgetitem2.setText(QCoreApplication.translate("MainWindow", u"Pico (Mbps)", None))
+        ___qtablewidgetitem2.setText(QCoreApplication.translate("RedSana", u"Pico (Mbps)", None))
         ___qtablewidgetitem3 = self.table_interfaces.horizontalHeaderItem(3)
-        ___qtablewidgetitem3.setText(QCoreApplication.translate("MainWindow", u"P\u00e9rdidas (%)", None))
+        ___qtablewidgetitem3.setText(QCoreApplication.translate("RedSana", u"P\u00e9rdidas (%)", None))
         ___qtablewidgetitem4 = self.table_interfaces.horizontalHeaderItem(4)
-        ___qtablewidgetitem4.setText(QCoreApplication.translate("MainWindow", u"Estado", None))
-        self.label_8.setText(QCoreApplication.translate("MainWindow", u"RF3", None))
-        self.groupBox.setTitle(QCoreApplication.translate("MainWindow", u"AN\u00c1LISIS", None))
-        self.label_10.setText(QCoreApplication.translate("MainWindow", u"RF6", None))
+        ___qtablewidgetitem4.setText(QCoreApplication.translate("RedSana", u"Estado", None))
+        self.groupBox.setTitle(QCoreApplication.translate("RedSana", u"AN\u00c1LISIS", None))
         self.label_perdidas_interfaces.setText("")
         self.label_analisis.setText("")
-        self.menuArchivo_RF1.setTitle(QCoreApplication.translate("MainWindow", u"Archivo", None))
+        self.menuArchivo_RF1.setTitle(QCoreApplication.translate("RedSana", u"Archivo", None))
     # retranslateUi
 
