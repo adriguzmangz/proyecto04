@@ -65,8 +65,8 @@ def leer_csv(ruta):
                     "bytes_rx": int(fila["bytes_rx"]),
                     "paquetes_descartados": int(fila["paquetes_descartados"]),
                 }
-            except (TypeError, ValueError):
-                raise ValueError(f"Valor no numérico en la fila {numero_fila}")
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"Valor no numérico en la fila {numero_fila}") from exc
             datos.setdefault(fila["interfaz"], []).append(registro)
 
     if not datos:
