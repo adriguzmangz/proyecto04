@@ -10,7 +10,12 @@ CABECERA = "timestamp,interfaz,bytes_tx,bytes_rx,paquetes_descartados\n"
 
 
 def fila(tx, rx, desc=0):
-    return {"timestamp": "t", "bytes_tx": tx, "bytes_rx": rx, "paquetes_descartados": desc}
+    return {
+        "timestamp": "t",
+        "bytes_tx": tx,
+        "bytes_rx": rx,
+        "paquetes_descartados": desc,
+    }
 
 
 class TestUtilidades(unittest.TestCase):
@@ -71,7 +76,9 @@ class TestEstadosEInforme(unittest.TestCase):
         self.assertEqual(estados, {"eth0": "Normal", "eth1": "Congestionada"})
 
     def test_estado_general(self):
-        self.assertEqual(an.estado_general({"a": "Normal", "b": "Congestionada"}), "Congestionada")
+        self.assertEqual(
+            an.estado_general({"a": "Normal", "b": "Congestionada"}), "Congestionada"
+        )
         self.assertEqual(an.estado_general({"a": "Normal"}), "Normal")
 
     def test_informe_general(self):
@@ -82,17 +89,22 @@ class TestEstadosEInforme(unittest.TestCase):
         self.assertEqual(informe["estado"], "Congestionada")
 
     def test_alertas_de_perdidas(self):
-        con_perdida = {"eth0": an.calcular_metricas_interfaz([fila(7_500_000, 7_500_000, 1000)])}
+        con_perdida = {
+            "eth0": an.calcular_metricas_interfaz([fila(7_500_000, 7_500_000, 1000)])
+        }
         estados = an.calcular_estados(con_perdida, 2.0)
         alertas = an.resumen_alertas(con_perdida, estados, 5)
         self.assertEqual(alertas["con_perdidas"], ["eth0"])
-        self.assertEqual(alertas["mensaje_perdidas"], "Se detectaron pérdidas en 1 interfaz(ces)")
+        self.assertEqual(
+            alertas["mensaje_perdidas"], "Se detectaron pérdidas en 1 interfaz(ces)"
+        )
 
 
 class TestLeerCsv(unittest.TestCase):
     def escribir(self, contenido, sufijo=".csv"):
-        archivo = tempfile.NamedTemporaryFile("w", suffix=sufijo, delete=False,
-                                              encoding="utf-8", newline="")
+        archivo = tempfile.NamedTemporaryFile(
+            "w", suffix=sufijo, delete=False, encoding="utf-8", newline=""
+        )
         archivo.write(contenido)
         archivo.close()
         self.addCleanup(os.remove, archivo.name)
@@ -144,7 +156,9 @@ class TestPreferencias(unittest.TestCase):
         preferencias.agregar_reciente(cfg, "/x/14.csv")
         self.assertEqual(cfg["archivos_recientes"][0], "/x/14.csv")
         self.assertEqual(len(cfg["archivos_recientes"]), preferencias.MAX_RECIENTES)
-        self.assertEqual(len(set(cfg["archivos_recientes"])), len(cfg["archivos_recientes"]))
+        self.assertEqual(
+            len(set(cfg["archivos_recientes"])), len(cfg["archivos_recientes"])
+        )
 
 
 if __name__ == "__main__":

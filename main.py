@@ -88,13 +88,17 @@ class MainWindow(QMainWindow, Ui_RedSana):
         self.actionCerrar_CSV.triggered.connect(self.cerrar_csv)
         self.pushButton_analizar.clicked.connect(self.analizar)
         self.combo_interfaces.currentTextChanged.connect(self.actualizar_graficos)
-        self.combo_filtro.currentIndexChanged.connect(lambda _indice: self.llenar_tabla())
+        self.combo_filtro.currentIndexChanged.connect(
+            lambda _indice: self.llenar_tabla()
+        )
         self.lista_recientes.itemDoubleClicked.connect(self.abrir_reciente)
 
         self.configurar_tabla()
         self.limpiar_resultados()
         self.actualizar_lista_recientes()
-        self.statusBar().showMessage("Abra un archivo CSV para comenzar (Archivo > Abrir CSV)")
+        self.statusBar().showMessage(
+            "Abra un archivo CSV para comenzar (Archivo > Abrir CSV)"
+        )
 
     def acomodar_layouts(self):
         grilla = QGridLayout(self.centralwidget)
@@ -159,7 +163,9 @@ class MainWindow(QMainWindow, Ui_RedSana):
         self.menuArchivo_RF1.addAction(self.actionAcerca)
 
     def abrir_csv(self):
-        ruta, _ = QFileDialog.getOpenFileName(self, "Abrir CSV", "", "Archivos CSV (*.csv)")
+        ruta, _ = QFileDialog.getOpenFileName(
+            self, "Abrir CSV", "", "Archivos CSV (*.csv)"
+        )
         if ruta:
             self.abrir_ruta(ruta)
 
@@ -242,7 +248,9 @@ class MainWindow(QMainWindow, Ui_RedSana):
     def configurar_tabla(self):
         self.table_interfaces.setColumnCount(len(COLUMNAS_TABLA))
         self.table_interfaces.setHorizontalHeaderLabels(COLUMNAS_TABLA)
-        self.table_interfaces.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table_interfaces.setEditTriggers(
+            QAbstractItemView.EditTrigger.NoEditTriggers
+        )
         self.table_interfaces.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
@@ -277,7 +285,9 @@ class MainWindow(QMainWindow, Ui_RedSana):
                 item = QTableWidgetItem(valor)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 if columna == 4:
-                    color = COLOR_CONGESTION if estado == "Congestionada" else COLOR_NORMAL
+                    color = (
+                        COLOR_CONGESTION if estado == "Congestionada" else COLOR_NORMAL
+                    )
                     item.setBackground(color)
                     item.setForeground(QColor("black"))
                 self.table_interfaces.setItem(fila, columna, item)
@@ -285,16 +295,24 @@ class MainWindow(QMainWindow, Ui_RedSana):
     def mostrar_informe(self, nombre):
         m = self.metricas[nombre]
         estado = self.estados[nombre]
-        self.label_trafico.setText(f"Tráfico promedio ({nombre}): {m['trafico_prom']:.1f} Mbps")
+        self.label_trafico.setText(
+            f"Tráfico promedio ({nombre}): {m['trafico_prom']:.1f} Mbps"
+        )
         self.label_pico.setText(f"Pico máximo ({nombre}): {m['pico']:.1f} Mbps")
-        self.label_perdidas.setText(f"Pérdidas promedio ({nombre}): {m['perdida']:.1f} %")
+        self.label_perdidas.setText(
+            f"Pérdidas promedio ({nombre}): {m['perdida']:.1f} %"
+        )
         self.label_estado.setText(f"Estado: {estado}")
         color = "green" if estado == "Normal" else "red"
         self.label_estado.setStyleSheet(f"color: {color}; font-weight: bold;")
 
     def mostrar_alertas(self, alertas):
-        self.label_analisis.setText(f"Análisis completo: {alertas['mensaje_congestion']}.")
-        self.label_perdidas_interfaces.setText(f"RF3 · RF6: {alertas['mensaje_perdidas']}")
+        self.label_analisis.setText(
+            f"Análisis completo: {alertas['mensaje_congestion']}."
+        )
+        self.label_perdidas_interfaces.setText(
+            f"RF3 · RF6: {alertas['mensaje_perdidas']}"
+        )
 
     def actualizar_graficos(self):
         nombre = self.combo_interfaces.currentText()
@@ -308,19 +326,41 @@ class MainWindow(QMainWindow, Ui_RedSana):
         minutos = range(len(m["serie_tx"]))
         umbral = self.params["umbral_congestion"]
         umbral_perdidas = self.params["umbral_perdidas"]
-        maximo_por_minuto = [max(tx, rx) for tx, rx in zip(m["serie_tx"], m["serie_rx"])]
+        maximo_por_minuto = [
+            max(tx, rx) for tx, rx in zip(m["serie_tx"], m["serie_rx"])
+        ]
 
         figura = self.lienzo_trafico.figure
         figura.clear()
         ax = figura.add_subplot(111)
-        ax.plot(minutos, m["serie_tx"], color="#1f77b4", marker="o", markersize=3, label="Tx (Mbps)")
-        ax.plot(minutos, m["serie_rx"], color="#ff7f0e", marker="s", markersize=3, label="Rx (Mbps)")
+        ax.plot(
+            minutos,
+            m["serie_tx"],
+            color="#1f77b4",
+            marker="o",
+            markersize=3,
+            label="Tx (Mbps)",
+        )
+        ax.plot(
+            minutos,
+            m["serie_rx"],
+            color="#ff7f0e",
+            marker="s",
+            markersize=3,
+            label="Rx (Mbps)",
+        )
         ax.axhline(umbral, color="red", linestyle="--", label=f"Umbral ({umbral} Mbps)")
 
         sobre = [i for i, v in enumerate(maximo_por_minuto) if v > umbral]
         if sobre:
-            ax.scatter(sobre, [maximo_por_minuto[i] for i in sobre], color="purple",
-                       s=45, zorder=5, label=f"Minutos sobre umbral ({len(sobre)})")
+            ax.scatter(
+                sobre,
+                [maximo_por_minuto[i] for i in sobre],
+                color="purple",
+                s=45,
+                zorder=5,
+                label=f"Minutos sobre umbral ({len(sobre)})",
+            )
 
         ax.set_xlabel("Tiempo (min)")
         ax.set_ylabel("Tráfico (Mbps)")
@@ -334,10 +374,20 @@ class MainWindow(QMainWindow, Ui_RedSana):
         figura = self.lienzo_perdidas.figure
         figura.clear()
         ax = figura.add_subplot(111)
-        ax.plot(minutos, m["serie_perdidas"], color="green", marker="^", markersize=3,
-                label="Pérdidas (%)")
-        ax.axhline(umbral_perdidas, color="red", linestyle="--",
-                   label=f"Umbral ({umbral_perdidas}%)")
+        ax.plot(
+            minutos,
+            m["serie_perdidas"],
+            color="green",
+            marker="^",
+            markersize=3,
+            label="Pérdidas (%)",
+        )
+        ax.axhline(
+            umbral_perdidas,
+            color="red",
+            linestyle="--",
+            label=f"Umbral ({umbral_perdidas}%)",
+        )
         ax.set_xlabel("Tiempo (min)")
         ax.set_ylabel("Pérdidas (%)")
         ax.legend(loc="upper center", ncol=2, fontsize=8)
@@ -360,7 +410,10 @@ class MainWindow(QMainWindow, Ui_RedSana):
         if not ruta.lower().endswith(".txt"):
             ruta += ".txt"
         texto = exportar.informe_texto(
-            self.metricas, self.estados, self.params, self.ruta_actual,
+            self.metricas,
+            self.estados,
+            self.params,
+            self.ruta_actual,
             self.params["umbral_perdidas"],
         )
         try:

@@ -131,6 +131,7 @@ def serie_perdidas(filas):
             resultado.append(0.0)
     return resultado
 
+
 def perdida_periodo(filas):
     """Pérdida (%) sobre todo el período: descartados / paquetes totales * 100."""
     descartados = sum(f["paquetes_descartados"] for f in filas)
@@ -217,8 +218,10 @@ def calcular_estados(metricas, umbral_congestion_mbps):
     umbral_congestion_mbps: umbral en Mbps, tal como lo ingresa el usuario.
     """
     clave = "pico" if USAR_PICO_PARA_CONGESTION else "trafico_prom"
-    return {nombre: estado_interfaz(m[clave], umbral_congestion_mbps)
-            for nombre, m in metricas.items()}
+    return {
+        nombre: estado_interfaz(m[clave], umbral_congestion_mbps)
+        for nombre, m in metricas.items()
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -255,10 +258,13 @@ def resumen_alertas(metricas, estados, umbral_perdida):
 
     return {
         "congestionadas": len(congestionadas),
-        "con_perdidas": con_perdidas,   # lista de nombres; len() para la cantidad
+        "con_perdidas": con_perdidas,  # lista de nombres; len() para la cantidad
         "mensaje_congestion": f"{len(congestionadas)} interfaz(ces) con congestión detectada",
-        "mensaje_perdidas": (f"Se detectaron pérdidas en {len(con_perdidas)} interfaz(ces)"
-                             if con_perdidas else "Sin pérdidas detectadas"),
+        "mensaje_perdidas": (
+            f"Se detectaron pérdidas en {len(con_perdidas)} interfaz(ces)"
+            if con_perdidas
+            else "Sin pérdidas detectadas"
+        ),
     }
 
 
@@ -271,12 +277,22 @@ def _pruebas_unitarias():
     assert abs(bytes_a_mbps(7_500_000) - 1.0) < 1e-9
 
     filas = [
-        {"timestamp": "t0", "bytes_tx": 7_500_000, "bytes_rx": 15_000_000, "paquetes_descartados": 0},
-        {"timestamp": "t1", "bytes_tx": 15_000_000, "bytes_rx": 7_500_000, "paquetes_descartados": 100},
+        {
+            "timestamp": "t0",
+            "bytes_tx": 7_500_000,
+            "bytes_rx": 15_000_000,
+            "paquetes_descartados": 0,
+        },
+        {
+            "timestamp": "t1",
+            "bytes_tx": 15_000_000,
+            "bytes_rx": 7_500_000,
+            "paquetes_descartados": 100,
+        },
     ]
     assert serie_tx(filas) == [1.0, 2.0]
     assert serie_rx(filas) == [2.0, 1.0]
-    
+
     # minuto 1: 100 * 1500 * 100 / 22_500_000
     esperada = 100 * 1500 * 100 / 22_500_000
     per = serie_perdidas(filas)
@@ -286,12 +302,14 @@ def _pruebas_unitarias():
     assert abs(perdida_periodo(filas) - 100 / 30_000 * 100) < 1e-9
 
     # Límites de congestión (umbral = 80 Mbps)
-    assert estado_interfaz(80.0, 80) == "Normal"          # justo en el umbral
+    assert estado_interfaz(80.0, 80) == "Normal"  # justo en el umbral
     assert estado_interfaz(80.01, 80) == "Congestionada"
-    assert estado_interfaz(50.0, 40) == "Congestionada"   # el umbral es en Mbps, no en %
+    assert estado_interfaz(50.0, 40) == "Congestionada"  # el umbral es en Mbps, no en %
 
     # estado_general con dict (no debe mirar las claves)
-    assert estado_general({"eth0": "Normal", "eth1": "Congestionada"}) == "Congestionada"
+    assert (
+        estado_general({"eth0": "Normal", "eth1": "Congestionada"}) == "Congestionada"
+    )
     assert estado_general({"eth0": "Normal"}) == "Normal"
 
     # Límite de pérdidas: justo en el umbral NO es alerta
@@ -321,10 +339,19 @@ if __name__ == "__main__":
         informe = informe_general(metricas, estados)
         alertas = resumen_alertas(metricas, estados, umbral_perdida=5)
 
-        print(f"\n{'Interfaz':<8}{'Prom (Mbps)':>12}{'Pico (Mbps)':>13}{'Pérd (%)':>10}  Estado")
+        print(
+            f"\n{'Interfaz':<8}{'Prom (Mbps)':>12}{'Pico (Mbps)':>13}{'Pérd (%)':>10}  Estado"
+        )
         for nombre, m in metricas.items():
-            print(f"{nombre:<8}{m['trafico_prom']:>12.1f}{m['pico']:>13.1f}"
-                  f"{m['perdida']:>10.2f}  {estados[nombre]}")
-        print("\nInforme:", {k: (round(v, 2) if isinstance(v, float) else v)
-                             for k, v in informe.items()})
+            print(
+                f"{nombre:<8}{m['trafico_prom']:>12.1f}{m['pico']:>13.1f}"
+                f"{m['perdida']:>10.2f}  {estados[nombre]}"
+            )
+        print(
+            "\nInforme:",
+            {
+                k: (round(v, 2) if isinstance(v, float) else v)
+                for k, v in informe.items()
+            },
+        )
         print("Alertas:", alertas)

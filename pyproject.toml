@@ -1,0 +1,3 @@
+[tool.black]
+line-length = 88
+extend-exclude = "ui_interfaz.py"
