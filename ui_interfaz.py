@@ -77,7 +77,7 @@ class Ui_MainWindow(object):
         self.spin_Intervalo = QSpinBox(self.groupBox_parametros)
         self.spin_Intervalo.setObjectName(u"spin_Intervalo")
         self.spin_Intervalo.setMinimum(1)
-        self.spin_Intervalo.setMaximum(60)
+        self.spin_Intervalo.setMaximum(1440)
 
         self.verticalLayout_3.addWidget(self.spin_Intervalo)
 
