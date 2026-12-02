@@ -50,6 +50,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.datos = None
         self.metricas = {}
         self.estados = {}
+        self.params = None      # parámetros usados en el último análisis
 
         self.acomodar_layouts()
         self.lienzo_trafico = montar_grafico(self.widget_trafico)
@@ -123,6 +124,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             QMessageBox.warning(self, "Intervalo inválido", "El intervalo debe ser mayor que cero.")
             return
 
+        # Se guardan los parámetros de ESTE análisis: los gráficos dibujan estos
+        # umbrales aunque el usuario mueva los spinboxes sin volver a analizar.
+        self.params = {
+            "intervalo": intervalo,
+            "umbral_congestion": umbral_congestion,
+            "umbral_perdidas": umbral_perdidas,
+        }
+
         # Cálculos para todas las interfaces (tabla y alertas)
         self.metricas = an.calcular_metricas(self.datos, intervalo)
         self.estados = an.calcular_estados(self.metricas, umbral_congestion)
@@ -134,9 +143,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.actualizar_graficos()      # RF4 y RF5: la interfaz seleccionada
 
     def llenar_selector(self):
+        actual = self.combo_interfaces.currentText()    # interfaz elegida antes de analizar
         self.combo_interfaces.blockSignals(True)
         self.combo_interfaces.clear()
         self.combo_interfaces.addItems(list(self.metricas))
+        if actual in self.metricas:                     # si sigue existiendo, se mantiene
+            self.combo_interfaces.setCurrentText(actual)
         self.combo_interfaces.blockSignals(False)
 
     def configurar_tabla(self):
@@ -183,14 +195,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.label_analisis.setText(f"Análisis completo: {alertas['mensaje_congestion']}.")
         self.label_perdidas_interfaces.setText(f"RF3 · RF6: {alertas['mensaje_perdidas']}")
 
-    def mostrar_alertas(self, alertas):
-        """RF6: mensajes de la barra inferior. Son globales (todas las interfaces)."""
-        self.label_analisis.setText(f"Análisis completo: {alertas['mensaje_congestion']}.")
-        self.label_perdidas_interfaces.setText(f"RF3 · RF6: {alertas['mensaje_perdidas']}")
-
     def limpiar_resultados(self):
         self.metricas = {}
         self.estados = {}
+        self.params = None
         self.table_interfaces.setRowCount(0)
         self.combo_interfaces.blockSignals(True)
         self.combo_interfaces.clear()
@@ -215,9 +223,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         m = self.metricas[nombre]
         minutos = range(len(m["serie_tx"]))     # eje X: minuto 0, 1, 2...
-        umbral_cong = self.spin_umbral_congestion.value()
-        umbral_perd = self.spin_umbral_perdidas.value()
-        umbral_mbps = umbral_cong * an.CAPACIDAD_MBPS / 100
+        # Umbrales del último análisis (no los valores actuales de los spinboxes)
+        umbral_cong = self.params["umbral_congestion"]
+        umbral_perd = self.params["umbral_perdidas"]
+        umbral_mbps = umbral_cong      # el umbral ya se ingresa en Mbps
 
         # Gráfico de tráfico: Tx, Rx y línea de umbral de congestión
         figura = self.lienzo_trafico.figure
@@ -225,7 +234,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         ax = figura.add_subplot(111)
         ax.plot(minutos, m["serie_tx"], color="#1f77b4", marker="o", markersize=3, label="Tx (Mbps)")
         ax.plot(minutos, m["serie_rx"], color="#ff7f0e", marker="s", markersize=3, label="Rx (Mbps)")
-        ax.axhline(umbral_mbps, color="red", linestyle="--", label=f"Umbral ({umbral_cong}%)")
+        ax.axhline(umbral_mbps, color="red", linestyle="--", label=f"Umbral ({umbral_cong} Mbps)")
         ax.set_xlabel("Tiempo (min)")
         ax.set_ylabel("Tráfico (Mbps)")
         # Escala fija como en el PDF: 0 a 100 Mbps, de 20 en 20.
